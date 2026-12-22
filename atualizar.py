@@ -251,6 +251,7 @@ def slug(s):
 
 
 def limpar(s):
+    s = re.sub(r"(?i)(?:\s+(?:alt|alternativo|H26[45]))+\s*$", "", s)
     s = re.sub(r"\[[^]]*\]|\(\d{3,4}[pi]\)|Ⓨ", "", s, flags=re.I)
     s = re.sub(r"\s+(?:FULL HD|HD|SD|FHD|4K|UHD|\d{3,4}P)$", "", s.strip(), flags=re.I)
     return " ".join(s.replace('"', "").split())[:95]
@@ -303,9 +304,21 @@ NOMES = {
     "canalredevida": "Rede Vida",
     "recordtvsaopaulo": "Record São Paulo",
 }
-RJ = "tvmaismarica globorio tvgloborio sbtrio recordrio bandrio redecntrio tvcrio j3newstv cabofriotv tvzoom plenatv tvpetropolis diariotvteresopolis tvcariocainternacional novariotv tvlagos tvniteroi intertvrj intertvaserramar intertvaltomar tvuniversitarianiteroi".split()
+NOMES.update(
+    {
+        "worldpokertouremportuguese": "World Poker Tour em português",
+        "worldpokertourportuguese": "World Poker Tour em português",
+        "tvtropicalrecord": "TV Tropical (Record RN)",
+        "filmplustv": "Film Plus",
+        "tvflow": "Flow TV",
+        "tvmaismarica": "TV Mais Maricá",
+        "j3news": "J3NEWS TV",
+        "tvpetropolisrj": "TV Petrópolis",
+    }
+)
+RJ = "tvmaismarica globorio tvgloborio sbtrio recordrio bandrio redecntrio tvcrio j3newstv cbnrio cabofriotv tvzoom plenatv tvpetropolis diariotvteresopolis tvcariocainternacional novariotv tvlagos tvniteroi intertvrj intertvaserramar intertvaltomar tvuniversitarianiteroi".split()
 REDES = "redeglobo sbtnacional record band redetv tvbrasil tvcultura gazeta tvgazeta redemais redemaisfamilia redevida tvaparecida redemundial recordnews sbtnews cnnbrasil jovempannews tvsenado tvcamara tvjustica".split()
-BLOQ = r"^(?:hbo|espn|sportv|telecine|premiere|bandnews$|bandsports|cinemax|globonews|multishow|combate|cartoonnetwork|cartoonito|gnt$|gloob$|gloobinho|megapix|canaloff|universalchannel|studiouniversal|warnerchannel|sonychannel|axn|discovery|historychannel|tnt|adultswim|comedycentralbrasil|nickjr|animalplanet|nickelodeon|paramountnetwork|fxbrasil|spacebrasil|syfy|disneychannel|tlcbrasil|natgeo|playboy|sexyhot|xxx|adulto|radio)"
+BLOQ = r"^(?:lifetime|sonymovies|dreamworkschannel|tooncast|nickonline|curta$|tvratimbum|woohoo$|hbo|espn|sportv|telecine|premiere|bandnews$|bandsports|cinemax|globonews|multishow|combate|cartoonnetwork|cartoonito|gnt$|gloob$|gloobinho|megapix|canaloff|universalchannel|studiouniversal|warnerchannel|sonychannel|axn|discovery|historychannel|tnt|adultswim|comedycentralbrasil|nickjr|animalplanet|nickelodeon|paramountnetwork|fxbrasil|spacebrasil|syfy|disneychannel|tlcbrasil|natgeo|playboy|sexyhot|xxx|adulto|radio)"
 CATS = {
     "news": "Notícias",
     "noticias": "Notícias",
@@ -357,11 +370,10 @@ def ler(n):
             continue
         nome = re.sub(r"^\d{2,5} +(?=[A-Za-z])", "", nome)
         nome = re.sub(
-            r"(?i)\s*(?:\((?:BR|Brazil|NR)\)|H26[45]|Substituto LG|\(BR\) Substituto LG)\s*$",
+            r"(?i)(?:\s+(?:alt|alternativo|H26[45]|\((?:BR|Brazil|NR)\)|Substituto LG|HD|SD|FHD))+$",
             "",
             nome,
         ).strip()
-        nome = re.sub(r"(?i)\s+H26[45]$", "", nome)
         if not slug(nome):
             continue
         nome = NOMES.get(slug(nome), nome)
