@@ -1,0 +1,42 @@
+name: Atualizar canais
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2,8,14,20 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'atualizar.py'
+      - '.github/workflows/atualizar.yml'
+concurrency:
+  group: canais
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  selecionar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Instalar ffprobe se necessário
+        run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Conferir transmissões e selecionar canais
+        run: python3 -u atualizar.py
+      - name: Publicar lista e relatório
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- canais.m3u README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Atualizar canais verificados e relatório"
+          gh auth setup-git
+          git push origin HEAD:main
